@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore how CapGene combines reusable capabilities for different tasks.">
+<title>CapGene · Research Demo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink:#14232e; --muted:#4d6170; --paper:#fbfcfd; --white:#fff;
+    --line:#ccd8df; --soft:#edf3f7; --accent:#1e536f; --accent-ink:#163f55;
+    --teal:#16614d; --mint:#e8f3ee; --rust:#863c2c; --rose:#fcf0ec;
+    --serif:Cambria, "Times New Roman", serif;
+    --sans:"Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.55 var(--sans); }
+  h1,h2,h3,p { margin:0; }
+  a { color:var(--accent-ink); }
+  button { font:inherit; }
+  :focus-visible { outline:3px solid #397d9d; outline-offset:3px; }
+  .shell { width:min(1100px, calc(100% - 3rem)); margin-inline:auto; }
+  .masthead { background:var(--white); border-bottom:1px solid var(--line); }
+  .topline { min-height:4.1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .owner { font-weight:700; letter-spacing:.015em; }
+  .hero { padding:2.8rem 0 2.2rem; display:grid; grid-template-columns:1.08fr .92fr; gap:3rem; align-items:center; }
+  h1 { font:700 clamp(3.3rem, 8vw, 5.3rem)/1 var(--serif); letter-spacing:-.04em; }
+  .subtitle { margin-top:.55rem; font:700 clamp(1.25rem, 2.6vw, 1.75rem)/1.25 var(--serif); }
+  .lead { margin-top:.8rem; color:var(--muted); max-width:37rem; }
+  .evaluation { padding:1.15rem 1.35rem; background:var(--soft); border:1px solid var(--line); border-top:3px solid var(--accent); }
+  .evaluation > h2 { font:700 1rem/1.4 var(--sans); }
+  .scope { color:var(--muted); font-size:.875rem; margin:.12rem 0 .8rem; }
+  .measure { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:baseline; padding:.43rem 0; border-top:1px solid var(--line); }
+  .measure strong { color:var(--accent-ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .evaluation a { display:inline-block; margin-top:.5rem; font-size:.875rem; font-weight:650; }
+  .demo { border:1px solid var(--line); background:var(--white); }
+  .demohead { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:baseline; padding:1.05rem 1.35rem .8rem; border-bottom:1px solid var(--line); }
+  .demohead h2,.method h2 { font:700 1.5rem/1.25 var(--serif); }
+  .demohead p { color:var(--muted); font-size:.875rem; }
+  .workbench { display:grid; grid-template-columns:14.25rem minmax(0,1fr); }
+  .choices { padding:1.05rem; background:#f5f8fa; border-right:1px solid var(--line); display:grid; gap:.36rem; align-content:start; }
+  .choices button { text-align:left; cursor:pointer; padding:.55rem .6rem; border:1px solid transparent; border-radius:.25rem; background:transparent; color:var(--ink); line-height:1.3; min-height:2.65rem; }
+  .choices button:hover { background:var(--soft); }
+  .choices button[aria-pressed="true"] { font-weight:700; color:var(--accent-ink); background:var(--white); border-color:#94adbc; box-shadow:inset 3px 0 var(--accent); }
+  .stage { padding:1.1rem 1.4rem 1.4rem; min-width:0; }
+  .eyebrow { font-size:.875rem; font-weight:700; color:var(--muted); }
+  .prompt { margin:.3rem 0 1rem; padding:.75rem .85rem; border-left:3px solid #9bb1be; background:#f5f8fa; }
+  .responses { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+  .response { border:1px solid var(--line); padding:.82rem .9rem .95rem; min-width:0; }
+  .response.with { border-top:3px solid var(--teal); }
+  .response h3 { font:700 1.04rem/1.2 var(--serif); margin-bottom:.45rem; }
+  .outcome { display:inline-block; font-size:.875rem; font-weight:700; margin-bottom:.5rem; padding:.12rem .42rem; background:var(--soft); color:var(--accent-ink); }
+  .outcome[data-tone="concern"] { background:var(--rose); color:var(--rust); }
+  .outcome[data-tone="positive"] { background:var(--mint); color:var(--teal); }
+  .routing { display:grid; grid-template-columns:1fr 1fr; gap:.9rem 1.3rem; }
+  .weight-label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.15rem .6rem; margin-bottom:.25rem; font-size:.875rem; }
+  .weight-label span:last-child { color:var(--muted); }
+  .track { height:.48rem; background:#e5edf1; }
+  .fill { display:block; width:0; height:100%; background:var(--accent); transition:width .18s ease; }
+  .rationale { margin-top:.9rem; color:var(--muted); }
+  .method { padding:1.5rem 0 1.8rem; }
+  .method ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; margin:.7rem 0 0; padding:0; list-style:none; }
+  .method li { border-top:2px solid #a9beca; padding-top:.5rem; }
+  .method li strong { display:block; margin-bottom:.16rem; }
+  .method li span { color:var(--muted); }
+  footer { padding:.9rem 0 1.3rem; border-top:1px solid var(--line); color:var(--muted); font-size:.875rem; }
+  @media (max-width:800px) {
+    .shell { width:min(1100px, calc(100% - 2rem)); }
+    .hero { grid-template-columns:1fr; gap:1.3rem; padding:1.8rem 0 1.4rem; }
+    .workbench { grid-template-columns:1fr; }
+    .choices { display:flex; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line); padding:.65rem; }
+    .choices button { text-align:center; }
+    .stage { padding:1rem; }
+  }
+  @media (max-width:460px) {
+    .shell { width:calc(100% - 1.3rem); }
+    .topline { gap:.4rem; }
+    .responses,.routing,.method ol { grid-template-columns:1fr; }
+    .method ol { gap:.7rem; }
+    .evaluation,.demohead { padding-left:1rem; padding-right:1rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { .fill { transition:none; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell topline">
+    <span class="owner">Yanghan Wang</span>
+  </div>
+</header>
+<main class="shell">
+  <article id="capgene" aria-labelledby="cap-title">
+    <div class="hero">
+      <header>
+        <h1 id="cap-title">CapGene</h1>
+        <p class="subtitle">Reusable Capability Genes for Unseen Tasks</p>
+        <p class="lead">CapGene distills four reusable capability adapters from 12 public datasets and combines them at inference based on the input prompt.</p>
+      </header>
+      <aside class="evaluation" aria-label="CapGene reported evaluation">
+        <h2>Reported evaluation</h2>
+        <p class="scope">15 test sets · 25,715 examples · Macro-average out of 100</p>
+        <div class="measure"><span>Qwen3-1.7B base model</span><strong>45.26</strong></div>
+        <div class="measure"><span>With CapGene</span><strong>58.36</strong></div>
+        <div class="measure"><span>Gain over the base model</span><strong>+13.10 points</strong></div>
+      </aside>
+    </div>
+    <section class="demo" aria-labelledby="cap-demo-title">
+      <div class="demohead">
+        <h2 id="cap-demo-title">Explore capability routing</h2>
+        <p>Illustrative tasks and routing strengths</p>
+      </div>
+      <div class="workbench">
+        <div class="choices" role="group" aria-label="Choose a CapGene example" id="cap-choices">
+          <button type="button" data-example="formal" aria-pressed="true">Budget calculation</button>
+          <button type="button" data-example="knowledge" aria-pressed="false">Everyday science</button>
+          <button type="button" data-example="situation" aria-pressed="false">Story state tracking</button>
+          <button type="button" data-example="social" aria-pressed="false">Social inference</button>
+        </div>
+        <div class="stage" aria-live="polite">
+          <p class="eyebrow">Prompt</p>
+          <p class="prompt" id="cap-prompt"></p>
+          <div class="routing" aria-label="Illustrative routing strengths">
+            <div><div class="weight-label"><strong>Formal reasoning</strong><span id="label-fr"></span></div><div class="track" aria-hidden="true"><span class="fill" id="fill-fr"></span></div></div>
+            <div><div class="weight-label"><strong>World knowledge</strong><span id="label-wk"></span></div><div class="track" aria-hidden="true"><span class="fill" id="fill-wk"></span></div></div>
+            <div><div class="weight-label"><strong>Situation modeling</strong><span id="label-sm"></span></div><div class="track" aria-hidden="true"><span class="fill" id="fill-sm"></span></div></div>
+            <div><div class="weight-label"><strong>Social reasoning</strong><span id="label-sr"></span></div><div class="track" aria-hidden="true"><span class="fill" id="fill-sr"></span></div></div>
+          </div>
+          <p class="rationale" id="cap-rationale"></p>
+        </div>
+      </div>
+    </section>
+    <section class="method" aria-labelledby="cap-method-title">
+      <h2 id="cap-method-title">How it works</h2>
+      <ol>
+        <li><strong>Distill four capabilities</strong><span>Train one reusable adapter per capability using examples drawn from public datasets.</span></li>
+        <li><strong>Route by input</strong><span>Predict layer-wise strengths for the four adapters from the prompt.</span></li>
+        <li><strong>Compose at inference</strong><span>Combine the adapters for the input without training on data from the target task.</span></li>
+      </ol>
+    </section>
+  </article>
+  <footer>Research demo by Yanghan Wang</footer>
+</main>
+<script>
+  const capExamples = {
+    formal: {
+      prompt: "A workshop has a $120 budget. Registration supplies cost $36 and each attendee kit costs $7. What is the maximum number of kits?",
+      strengths: ["High", "Low", "Medium", "Low"],
+      rationale: "Formal reasoning handles the subtraction and integer division. Situation modeling keeps track of the costs and remaining budget."
+    },
+    knowledge: {
+      prompt: "Why does spreading salt on an icy road help melt the ice?",
+      strengths: ["Medium", "High", "Low", "Low"],
+      rationale: "World knowledge supplies the freezing-point effect. Formal reasoning connects it to the road conditions."
+    },
+    situation: {
+      prompt: "Maya put a notebook on her desk, moved it to the blue cabinet, then took the pen from the cabinet. Where is the notebook now?",
+      strengths: ["Medium", "Low", "High", "Low"],
+      rationale: "Situation modeling tracks the two objects separately and keeps the notebook’s latest location."
+    },
+    social: {
+      prompt: "After a teammate offers to take over your task, you say, “Thanks, but I’d like to finish it myself.” What are you communicating?",
+      strengths: ["Low", "Low", "Medium", "High"],
+      rationale: "Social reasoning interprets the polite refusal. Situation modeling links it to the teammate’s offer."
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  const strengthWidth = { Low: "24%", Medium: "53%", High: "88%" };
+
+  function setText(id, value) { $(id).textContent = value; }
+
+  function showCap(key) {
+    const row = capExamples[key];
+    setText("cap-prompt", row.prompt);
+    setText("cap-rationale", row.rationale);
+    ["fr", "wk", "sm", "sr"].forEach((gene, index) => {
+      const strength = row.strengths[index];
+      setText("label-" + gene, strength);
+      $("fill-" + gene).style.width = strengthWidth[strength];
+    });
+  }
+
+  function bindExamples(id, render) {
+    const buttons = Array.from($(id).querySelectorAll("button"));
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        render(button.dataset.example);
+      });
+    }
+    render(buttons[0].dataset.example);
+  }
+
+  bindExamples("cap-choices", showCap);
+</script>
+</body>
+</html>

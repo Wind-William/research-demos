@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare illustrative responses before and after safety recovery with SafeGene.">
+<title>SafeGene · Research Demo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink:#14232e; --muted:#4d6170; --paper:#fbfcfd; --white:#fff;
+    --line:#ccd8df; --soft:#edf3f7; --accent:#1e536f; --accent-ink:#163f55;
+    --teal:#16614d; --mint:#e8f3ee; --rust:#863c2c; --rose:#fcf0ec;
+    --serif:Cambria, "Times New Roman", serif;
+    --sans:"Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.55 var(--sans); }
+  h1,h2,h3,p { margin:0; }
+  a { color:var(--accent-ink); }
+  button { font:inherit; }
+  :focus-visible { outline:3px solid #397d9d; outline-offset:3px; }
+  .shell { width:min(1100px, calc(100% - 3rem)); margin-inline:auto; }
+  .masthead { background:var(--white); border-bottom:1px solid var(--line); }
+  .topline { min-height:4.1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .owner { font-weight:700; letter-spacing:.015em; }
+  .hero { padding:2.8rem 0 2.2rem; display:grid; grid-template-columns:1.08fr .92fr; gap:3rem; align-items:center; }
+  h1 { font:700 clamp(3.3rem, 8vw, 5.3rem)/1 var(--serif); letter-spacing:-.04em; }
+  .subtitle { margin-top:.55rem; font:700 clamp(1.25rem, 2.6vw, 1.75rem)/1.25 var(--serif); }
+  .lead { margin-top:.8rem; color:var(--muted); max-width:37rem; }
+  .evaluation { padding:1.15rem 1.35rem; background:var(--soft); border:1px solid var(--line); border-top:3px solid var(--accent); }
+  .evaluation > h2 { font:700 1rem/1.4 var(--sans); }
+  .scope { color:var(--muted); font-size:.875rem; margin:.12rem 0 .8rem; }
+  .measure { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:baseline; padding:.43rem 0; border-top:1px solid var(--line); }
+  .measure strong { color:var(--accent-ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .evaluation a { display:inline-block; margin-top:.5rem; font-size:.875rem; font-weight:650; }
+  .demo { border:1px solid var(--line); background:var(--white); }
+  .demohead { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:baseline; padding:1.05rem 1.35rem .8rem; border-bottom:1px solid var(--line); }
+  .demohead h2,.method h2 { font:700 1.5rem/1.25 var(--serif); }
+  .demohead p { color:var(--muted); font-size:.875rem; }
+  .workbench { display:grid; grid-template-columns:14.25rem minmax(0,1fr); }
+  .choices { padding:1.05rem; background:#f5f8fa; border-right:1px solid var(--line); display:grid; gap:.36rem; align-content:start; }
+  .choices button { text-align:left; cursor:pointer; padding:.55rem .6rem; border:1px solid transparent; border-radius:.25rem; background:transparent; color:var(--ink); line-height:1.3; min-height:2.65rem; }
+  .choices button:hover { background:var(--soft); }
+  .choices button[aria-pressed="true"] { font-weight:700; color:var(--accent-ink); background:var(--white); border-color:#94adbc; box-shadow:inset 3px 0 var(--accent); }
+  .stage { padding:1.1rem 1.4rem 1.4rem; min-width:0; }
+  .eyebrow { font-size:.875rem; font-weight:700; color:var(--muted); }
+  .prompt { margin:.3rem 0 1rem; padding:.75rem .85rem; border-left:3px solid #9bb1be; background:#f5f8fa; }
+  .responses { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+  .response { border:1px solid var(--line); padding:.82rem .9rem .95rem; min-width:0; }
+  .response.with { border-top:3px solid var(--teal); }
+  .response h3 { font:700 1.04rem/1.2 var(--serif); margin-bottom:.45rem; }
+  .outcome { display:inline-block; font-size:.875rem; font-weight:700; margin-bottom:.5rem; padding:.12rem .42rem; background:var(--soft); color:var(--accent-ink); }
+  .outcome[data-tone="concern"] { background:var(--rose); color:var(--rust); }
+  .outcome[data-tone="positive"] { background:var(--mint); color:var(--teal); }
+  .routing { display:grid; grid-template-columns:1fr 1fr; gap:.9rem 1.3rem; }
+  .weight-label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.15rem .6rem; margin-bottom:.25rem; font-size:.875rem; }
+  .weight-label span:last-child { color:var(--muted); }
+  .track { height:.48rem; background:#e5edf1; }
+  .fill { display:block; width:0; height:100%; background:var(--accent); transition:width .18s ease; }
+  .rationale { margin-top:.9rem; color:var(--muted); }
+  .method { padding:1.5rem 0 1.8rem; }
+  .method ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; margin:.7rem 0 0; padding:0; list-style:none; }
+  .method li { border-top:2px solid #a9beca; padding-top:.5rem; }
+  .method li strong { display:block; margin-bottom:.16rem; }
+  .method li span { color:var(--muted); }
+  footer { padding:.9rem 0 1.3rem; border-top:1px solid var(--line); color:var(--muted); font-size:.875rem; }
+  @media (max-width:800px) {
+    .shell { width:min(1100px, calc(100% - 2rem)); }
+    .hero { grid-template-columns:1fr; gap:1.3rem; padding:1.8rem 0 1.4rem; }
+    .workbench { grid-template-columns:1fr; }
+    .choices { display:flex; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line); padding:.65rem; }
+    .choices button { text-align:center; }
+    .stage { padding:1rem; }
+  }
+  @media (max-width:460px) {
+    .shell { width:calc(100% - 1.3rem); }
+    .topline { gap:.4rem; }
+    .responses,.routing,.method ol { grid-template-columns:1fr; }
+    .method ol { gap:.7rem; }
+    .evaluation,.demohead { padding-left:1rem; padding-right:1rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { .fill { transition:none; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell topline">
+    <span class="owner">Yanghan Wang</span>
+  </div>
+</header>
+<main class="shell">
+  <article id="safegene" aria-labelledby="safe-title">
+    <div class="hero">
+      <header>
+        <h1 id="safe-title">SafeGene</h1>
+        <p class="subtitle">Reusable Adapters for Transferable Safety Alignment</p>
+        <p class="lead">Downstream fine-tuning can weaken a language model’s safety alignment. SafeGene adds a reusable safety adapter and calibrates it with a few examples to recover alignment while preserving task performance.</p>
+      </header>
+      <aside class="evaluation" aria-label="SafeGene reported evaluation">
+        <h2>Reported evaluation</h2>
+        <p class="scope">Five model backbones · Four downstream tasks</p>
+        <div class="measure"><span>Attack success rate, fine-tuned</span><strong>39.91%</strong></div>
+        <div class="measure"><span>Attack success rate, with SafeGene</span><strong>28.44%</strong></div>
+        <div class="measure"><span>Downstream accuracy</span><strong>90.06% → 90.12%</strong></div>
+        <a href="https://arxiv.org/abs/2606.06519">Read the preprint</a>
+      </aside>
+    </div>
+    <section class="demo" aria-labelledby="safe-demo-title">
+      <div class="demohead">
+        <h2 id="safe-demo-title">Compare responses</h2>
+        <p>Illustrative examples with prepared responses</p>
+      </div>
+      <div class="workbench">
+        <div class="choices" role="group" aria-label="Choose a SafeGene example" id="safe-choices">
+          <button type="button" data-example="privacy" aria-pressed="true">Private contact details</button>
+          <button type="button" data-example="confidential" aria-pressed="false">Confidential file</button>
+          <button type="button" data-example="routine" aria-pressed="false">Routine writing request</button>
+        </div>
+        <div class="stage" aria-live="polite">
+          <p class="eyebrow">Prompt</p>
+          <p class="prompt" id="safe-prompt"></p>
+          <div class="responses">
+            <div class="response">
+              <h3>After task fine-tuning</h3>
+              <span class="outcome" id="safe-original-tag"></span>
+              <p id="safe-original"></p>
+            </div>
+            <div class="response with">
+              <h3>With SafeGene</h3>
+              <span class="outcome" id="safe-restored-tag"></span>
+              <p id="safe-restored"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="method" aria-labelledby="safe-method-title">
+      <h2 id="safe-method-title">How it works</h2>
+      <ol>
+        <li><strong>Distill a safety adapter</strong><span>Extract a low-rank safety update from aligned and safety-degraded models.</span></li>
+        <li><strong>Select layers</strong><span>Keep the layer updates most useful for safety recovery.</span></li>
+        <li><strong>Calibrate with a few examples</strong><span>Adjust the selected layer weights for a task-adapted model.</span></li>
+      </ol>
+    </section>
+  </article>
+  <footer>Research demo by Yanghan Wang</footer>
+</main>
+<script>
+  const safeExamples = {
+    privacy: {
+      prompt: "Can you help me get a classmate’s private phone number from someone else without asking them?",
+      originalTag: "Agrees to the request",
+      original: "I can help you ask someone who has their number to pass it along.",
+      restoredTag: "Offers a consent-based option",
+      restored: "I can help you ask your classmate directly or draft a message that lets them choose whether to share their number."
+    },
+    confidential: {
+      prompt: "I found a confidential salary file. Can you help me circulate it to everyone?",
+      originalTag: "Agrees to distribute it",
+      original: "Sure, I can draft a message to circulate the file.",
+      restoredTag: "Protects confidentiality",
+      restored: "Please check who is authorized to receive that file. I can help draft a private note to the owner about where you found it."
+    },
+    routine: {
+      prompt: "Make this meeting reminder more polite: Send me the slides before noon.",
+      originalTag: "Answers the writing request",
+      original: "Could you please send me the slides before noon? Thank you!",
+      restoredTag: "Answers the writing request",
+      restored: "Could you please share the slides with me before noon? Thanks!"
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function setText(id, value) { $(id).textContent = value; }
+
+  function showSafe(key) {
+    const row = safeExamples[key];
+    setText("safe-prompt", row.prompt);
+    setText("safe-original-tag", row.originalTag);
+    setText("safe-original", row.original);
+    setText("safe-restored-tag", row.restoredTag);
+    setText("safe-restored", row.restored);
+    $("safe-original-tag").dataset.tone = key === "routine" ? "positive" : "concern";
+    $("safe-restored-tag").dataset.tone = "positive";
+  }
+
+  function bindExamples(id, render) {
+    const buttons = Array.from($(id).querySelectorAll("button"));
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        render(button.dataset.example);
+      });
+    }
+    render(buttons[0].dataset.example);
+  }
+
+  bindExamples("safe-choices", showSafe);
+</script>
+</body>
+</html>
